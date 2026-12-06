@@ -166,5 +166,27 @@ describe('pathParser.js', () => {
         ['L', 50, 100]
       ])
     })
+
+    it('treats a leading-zero arc rotation as the same number as without the zero', () => {
+      // `040` is the number 40, not a `0` rotation followed by a stray `4`
+      expect(pathParser('M0 0 A40 15 040 0 1 60 10')).toEqual([
+        ['M', 0, 0],
+        ['A', 40, 15, 40, 0, 1, 60, 10]
+      ])
+
+      // The padded and unpadded spellings must produce the identical command
+      expect(pathParser('M0 0 A40 15 040 0 1 60 10')).toEqual(
+        pathParser('M0 0 A40 15 40 0 1 60 10')
+      )
+
+      // The trailing `10` is the arc's y endpoint and stays in the command
+      const parsed = pathParser('M0 0 A40 15 040 0 1 60 10')
+      expect(parsed[1][3]).toBe(40) // x-axis-rotation
+      expect(parsed[1][4]).toBe(0) // large-arc-flag
+      expect(parsed[1][5]).toBe(1) // sweep-flag
+      expect(parsed[1][6]).toBe(60) // x
+      expect(parsed[1][7]).toBe(10) // y
+      expect(parsed.length).toBe(2)
+    })
   })
 })

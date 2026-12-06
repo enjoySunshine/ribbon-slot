@@ -190,7 +190,14 @@ export function pathParser(d, toAbsolute = true) {
     }
 
     if (!isNaN(parseInt(token))) {
-      if (parser.number === '0' || isArcFlag(parser)) {
+      // Arc flags are single digits at fixed parameter positions
+      // (segment length 4 = command, rx, ry, rotation; length 5 adds the
+      // large-arc flag). They are finalized as their own one-digit numbers
+      // even when adjacent digits follow (e.g. `A48 48 0 1148-48` or
+      // `A2.51 2.51 0 000.25.32`). Every other digit is appended to the
+      // current number token, so leading zeros are kept as part of the
+      // number: `040` is the rotation 40, not a `0` followed by a flag `4`.
+      if (isArcFlag(parser)) {
         parser.inNumber = true
         parser.number = token
         finalizeNumber(parser, true)
